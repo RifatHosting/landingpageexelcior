@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exelcior Rootacnoom - Premium Web Development</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* Light Mode (Default) */
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #F4F7FA;
+      --bg-tertiary: #Eef2f7;
+      --fg-primary: #0A1628;
+      --fg-secondary: #3D5A80;
+      --fg-muted: #7A8BA3;
+      --accent-primary: #0055FF;
+      --accent-secondary: #0044CC;
+      --accent-glow: rgba(0, 85, 255, 0.4);
+      --card-bg: rgba(255, 255, 255, 0.8);
+      --border-color: rgba(0, 0, 0, 0.08);
+      --glass-fill: rgba(255, 255, 255, 0.7);
+      
+      /* Sizing */
+      --nav-height: 80px;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #050505;
+      --bg-secondary: #0A0A0A;
+      --bg-tertiary: #111111;
+      --fg-primary: #FFFFFF;
+      --fg-secondary: #E0E6ED;
+      --fg-muted: #8899A6;
+      --accent-primary: #3B82F6;
+      --accent-secondary: #60A5FA;
+      --accent-glow: rgba(59, 130, 246, 0.4);
+      --card-bg: rgba(20, 20, 20, 0.8);
+      --border-color: rgba(255, 255, 255, 0.1);
+      --glass-fill: rgba(30, 30, 30, 0.7);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--fg-primary);
+      overflow-x: hidden;
+      transition: background-color 0.5s ease, color 0.5s ease;
+    }
+
+    .font-display {
+      font-family: 'Syne', sans-serif;
+    }
+
+    /* Custom Cursor */
+    .cursor-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-primary);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s ease, background 0.2s ease;
+      transform: translate(-50%, -50%);
+    }
+
+    .cursor-outline {
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--accent-primary);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.15s ease-out, width 0.3s ease, height 0.3s ease, border-color 0.2s ease;
+      transform: translate(-50%, -50%);
+      opacity: 0.5;
+    }
+
+    body:active .cursor-dot {
+      transform: translate(-50%, -50%) scale(0.5);
+    }
+    
+    /* Hover effects for cursor */
+    .hover-target:hover ~ .cursor-outline, .hover-target:hover ~ .cursor-dot {
+        /* This logic is handled via JS usually, but CSS fallback is okay */
+    }
+
+    /* Canvas Background */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.6;
+    }
+
+    [data-theme="dark"] #bg-canvas {
+      opacity: 0.3;
+    }
+
+    /* Navigation */
+    .nav-container {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 48px);
+      max-width: 1200px;
+      height: 72px;
+      background: var(--glass-fill);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: 100px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px 0 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+      transition: all 0.4s ease;
+    }
+
+    .nav-scrolled {
+      background: var(--bg-primary);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    }
+
+    [data-theme="dark"] .nav-scrolled {
+      background: #0A0A0A;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--fg-primary);
+    }
+    
+    .nav-logo img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: 50px;
+      color: var(--fg-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(0, 85, 255, 0.1);
+      color: var(--accent-primary);
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--fg-primary);
+    }
+
+    .theme-toggle:hover {
+      background: rgba(0, 85, 255, 0.1);
+      border-color: var(--accent-primary);
+    }
+
+    /* Hero Section */
+    .hero-section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 100px;
+      position: relative;
+    }
+
+    .hero-content {
+      max-width: 800px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px 6px 6px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 24px;
+      color: var(--fg-secondary);
+    }
+
+    .hero-tag span {
+      background: var(--accent-primary);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 50px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .hero-title {
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 800;
+      line-height: 1.05;
+      margin-bottom: 24px;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--fg-muted);
+      max-width: 500px;
+      margin-bottom: 40px;
+    }
+
+    /* Buttons */
+    .btn-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .btn {
+      padding: 18px 36px;
+      border-radius: 16px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: white;
+      border: none;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--accent-glow);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--fg-primary);
+      border: 1.5px solid var(--border-color);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      background: rgba(0, 85, 255, 0.05);
+    }
+
+    /* Magnetic effect is handled by JS */
+
+    /* Feature Grid (Bento) */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, auto);
+      gap: 24px;
+      margin-top: 80px;
+    }
+
+    @media (max-width: 1024px) {
+      .bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bento-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 32px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .bento-card:hover {
+      border-color: rgba(0, 85, 255, 0.3);
+    }
+
+    .bento-lg {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+
+    .bento-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      color: white;
+      transition: transform 0.3s ease;
+    }
+
+    .bento-card:hover .bento-icon {
+      transform: scale(1.1) rotate(-5deg);
+    }
+
+    .bento-title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      font-family: 'Syne', sans-serif;
+    }
+
+    .bento-desc {
+      color: var(--fg-muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .bento-visual {
+      margin-top: 32px;
+      height: 200px;
+      background: var(--bg-secondary);
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bento-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .bento-card:hover .bento-visual img {
+      transform: scale(1.05);
+    }
+
+    /* Section Headers */
+    .section-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 64px auto;
+    }
+
+    .section-tag {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .section-title {
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    /* Testimonial Carousel */
+    .testimonial-section {
+      padding: 120px 0;
+      background: var(--bg-secondary);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .testimonial-track {
+      display: flex;
+      gap: 24px;
+      animation: scrollCarousel 40s linear infinite;
+      width: max-content;
+    }
+
+    @keyframes scrollCarousel {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .testimonial-card {
+      width: 400px;
+      padding: 32px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .testimonial-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .testimonial-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .testimonial-name {
+      font-weight: 700;
+    }
+
+    .testimonial-role {
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+
+    /* About Section */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+    }
+
+    .about-image-wrapper {
+      position: relative;
+    }
+
+    .about-image {
+      width: 100%;
+      aspect-ratio: 4/5;
+      border-radius: 32px;
+      object-fit: cover;
+      position: relative;
+      z-index: 2;
+      filter: grayscale(20%);
+      transition: filter 0.5s ease;
+    }
+
+    .about-image:hover {
+      filter: grayscale(0%);
+    }
+
+    .about-image-bg {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      width: 100%;
+      height: 100%;
+      border-radius: 32px;
+      border: 2px solid var(--accent-primary);
+      z-index: 1;
+    }
+
+    /* FAQ Section */
+    .faq-item {
+      border-bottom: 1px solid var(--border-color);
+      padding: 24px 0;
+    }
+
+    .faq-question {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: none;
+      border: none;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--fg-primary);
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+    }
+
+    .faq-icon {
+      transition: transform 0.3s ease;
+    }
+
+    .faq-item.active .faq-icon {
+      transform: rotate(45deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.4s ease;
+      color: var(--fg-muted);
+      line-height: 1.6;
+    }
+
+    .faq-item.active .faq-answer {
+      max-height: 200px;
+      padding-top: 16px;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      padding: 80px 0 40px 0;
+    }
+
+    /* Utility Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile Nav */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      .nav-toggle {
+        display: flex;
+      }
+    }
+    
+    @media (min-width: 769px) {
+      .nav-toggle {
+        display: none;
+      }
+    }
+
+    .nav-toggle {
+      width: 44px;
+      height: 44px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--fg-primary);
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot hidden md:block"></div>
+  <div class="cursor-outline hidden md:block"></div>
+
+  <!-- Background Canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Navigation -->
+  <nav class="nav-container">
+    <a href="#" class="nav-logo font-display font-bold text-lg">
+      <!-- Ganti src dengan logo Anda -->
+      <img src="https://picsum.photos/seed/logo-exelcior-v4/100/100" alt="Logo">
+      <span class="hidden sm:inline">Exelcior</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="#services" class="nav-link hover-target">Layanan</a>
+      <a href="#work" class="nav-link hover-target">Portfolio</a>
+      <a href="#about" class="nav-link hover-target">Tentang</a>
+      <a href="#faq" class="nav-link hover-target">FAQ</a>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button class="theme-toggle hover-target" id="theme-toggle" aria-label="Toggle theme">
+        <svg class="sun-icon w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+        <svg class="moon-icon w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+      </button>
+      <a href="#contact" class="btn btn-primary hover-target hidden sm:inline-flex text-sm py-2 px-5">
+        Kontak
+      </a>
+      <button class="nav-toggle hover-target">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="relative z-10">
+    
+    <!-- Hero Section -->
+    <div class="hero-section px-6 md:px-12 max-w-7xl mx-auto">
+      <div class="hero-content">
+        <div class="hero-tag reveal">
+          <span>UPDATE 4.0</span>
+          Tersedia untuk proyek baru
+        </div>
+        
+        <h1 class="hero-title font-display reveal delay-1">
+          Kami Membangun<br>
+          <span class="hero-gradient">Masa Depan Digital</span>
+        </h1>
+
+        <p class="hero-desc reveal delay-2">
+          Exelcior Rootacnoom adalah studio kreatif yang mengubah ide kompleks menjadi pengalaman web yang elegan, cepat, dan berdampak.
+        </p>
+
+        <div class="flex flex-wrap gap-4 reveal delay-3">
+          <div class="btn-wrapper magnetic-btn">
+            <a href="#contact" class="btn btn-primary hover-target">
+              Mulai Proyek
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+          </div>
+          <div class="btn-wrapper magnetic-btn">
+            <a href="#work" class="btn btn-outline hover-target">
+              Lihat Portfolio
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bento Grid -->
+      <div class="bento-grid">
+        <!-- Large Card -->
+        <div class="bento-card bento-lg reveal delay-2 hover-target" data-tilt>
+          <div class="bento-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+          </div>
+          <h3 class="bento-title">Full-Stack Development</h3>
+          <p class="bento-desc">
+            Dari landing page sederhana hingga aplikasi web kompleks. Kami menggunakan teknologi terkini seperti React, Node.js, dan arsitektur serverless.
+          </p>
+          <div class="bento-visual">
+             <!-- Placeholder Gambar -->
+            <img src="https://picsum.photos/seed/tech-work/800/600" alt="Tech Stack">
+          </div>
+        </div>
+
+        <!-- Small Card 1 -->
+        <div class="bento-card reveal delay-3 hover-target" data-tilt>
+          <div class="bento-icon">
+             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3 class="bento-title">UI/UX Design</h3>
+          <p class="bento-desc">Desain antarmuka yang intuitif dan fokus pada pengalaman pengguna.</p>
+        </div>
+
+        <!-- Small Card 2 -->
+        <div class="bento-card reveal delay-4 hover-target" data-tilt>
+           <div class="bento-icon">
+             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <h3 class="bento-title">Super Cepat</h3>
+          <p class="bento-desc">Optimasi performa hingga skor 95+ di Google PageSpeed.</p>
+        </div>
+        
+        <!-- Wide Card -->
+        <div class="bento-card reveal delay-3 hover-target" style="grid-column: span 2;" data-tilt>
+          <div class="flex justify-between items-start mb-4">
+             <div class="bento-icon">
+               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <span class="px-3 py-1 bg-green-500/10 text-green-500 rounded-full text-xs font-bold">AKTIF</span>
+          </div>
+          <h3 class="bento-title">Penawaran Spesial Q4</h3>
+          <p class="bento-desc">Dapatkan harga spesial untuk pembuatan website UMKM mulai dari Rp 75.000. Konsultasi gratis!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Testimonials -->
+    <div class="testimonial-section mt-40">
+      <div class="px-6 md:px-12 max-w-7xl mx-auto mb-16">
+        <h2 class="font-display text-4xl md:text-5xl font-bold text-center">Apa Kata Mereka</h2>
+      </div>
+      
+      <div class="overflow-hidden relative">
+        <!-- Fade edges -->
+        <div class="absolute left-0 top-0 bottom-0 w-32 z-10" style="background: linear-gradient(to right, var(--bg-secondary), transparent);"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-32 z-10" style="background: linear-gradient(to left, var(--bg-secondary), transparent);"></div>
+        
+        <div class="testimonial-track">
+          <!-- Item 1 -->
+          <div class="testimonial-card hover-target">
+            <div class="testimonial-header">
+              <img src="https://picsum.photos/seed/user1/100/100" alt="Avatar" class="testimonial-avatar">
+              <div>
+                <div class="testimonial-name">Alex Wijaya</div>
+                <div class="testimonial-role">CEO, TechCorp</div>
+              </div>
+            </div>
+            <p class="text-[var(--fg-secondary)]">"Hasil kerjanya luar biasa! Website yang dibuat sangat responsif dan desainnya modern. Sangat merekomendasikan Exelcior."</p>
+            <div class="flex gap-1 text-yellow-500">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            </div>
+          </div>
+          
+          <!-- Item 2 -->
+          <div class="testimonial-card hover-target">
+            <div class="testimonial-header">
+              <img src="https://picsum.photos/seed/user2/100/100" alt="Avatar" class="testimonial-avatar">
+              <div>
+                <div class="testimonial-name">Sarah Putri</div>
+                <div class="testimonial-role">Founder, UMKM Bakery</div>
+              </div>
+            </div>
+            <p class="text-[var(--fg-secondary)]">"Harga sangat terjangkau tapi kualitasnya tidak murahan. Prosesnya cepat dan komunikasi sangat baik."</p>
+             <div class="flex gap-1 text-yellow-500">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="testimonial-card hover-target">
+            <div class="testimonial-header">
+              <img src="https://picsum.photos/seed/user3/100/100" alt="Avatar" class="testimonial-avatar">
+              <div>
+                <div class="testimonial-name">Budi Santoso</div>
+                <div class="testimonial-role">Blogger</div>
+              </div>
+            </div>
+            <p class="text-[var(--fg-secondary)]">"Blog saya sekarang loadingnya super cepat. Rifat sangat helpful dan sabar menjelaskan prosesnya."</p>
+             <div class="flex gap-1 text-yellow-500">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            </div>
+          </div>
+
+          <!-- Duplicates for infinite scroll illusion -->
+          <div class="testimonial-card hover-target">
+            <div class="testimonial-header">
+              <img src="https://picsum.photos/seed/user1/100/100" alt="Avatar" class="testimonial-avatar">
+              <div>
+                <div class="testimonial-name">Alex Wijaya</div>
+                <div class="testimonial-role">CEO, TechCorp</div>
+              </div>
+            </div>
+            <p class="text-[var(--fg-secondary)]">"Hasil kerjanya luar biasa! Website yang dibuat sangat responsif dan desainnya modern."</p>
+             <div class="flex gap-1 text-yellow-500">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+            </div>
+          </div>
+          <div class="testimonial-card hover-target">
+            <div class="testimonial-header">
+              <img src="https://picsum.photos/seed/user2/100/100" alt="Avatar" class="testimonial-avatar">
+              <div>
+                <div class="testimonial-name">Sarah Putri</div>
+                <div class="testimonial-role">Founder, UMKM Bakery</div>
+              </div>
+            </div>
+            <p class="text-[var(--fg-secondary)]">"Harga sangat terjangkau tapi kualitasnya tidak murahan."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="py-32 px-6 md:px-12">
+      <div class="max-w-7xl mx-auto">
+        <div class="about-grid">
+          <div class="about-image-wrapper reveal">
+            <!-- Ganti src dengan foto Rifat Radli -->
+            <img src="https://picsum.photos/seed/rifat-radli-v4/800/1000" alt="Rifat Radli" class="about-image">
+            <div class="about-image-bg"></div>
+          </div>
+
+          <div class="about-content">
+            <span class="section-tag reveal">Tentang Founder</span>
+            <h2 class="section-title text-left font-display reveal delay-1">Rifat Radli</h2>
+            <div class="flex items-center gap-4 mb-6 reveal delay-2">
+              <span class="px-4 py-2 rounded-full bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] text-sm font-semibold">16 Tahun</span>
+              <span class="px-4 py-2 rounded-full bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] text-sm font-semibold">Young Talent</span>
+              <span class="px-4 py-2 rounded-full bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] text-sm font-semibold">Creative</span>
+            </div>
+            <p class="text-lg text-[var(--fg-secondary)] mb-6 reveal delay-3 leading-relaxed">
+              Exelcior Rootacnoom lahir dari passion saya dalam menciptakan solusi digital yang tidak hanya fungsional, tetapi juga memberikan pengalaman visual yang memukau. Meskipun masih 16 tahun, dedikasi saya terhadap detail dan kualitas setara dengan profesional industri.
+            </p>
+            <p class="text-lg text-[var(--fg-muted)] mb-8 reveal delay-4 leading-relaxed">
+              Saya percaya bahwa usia bukanlah batasan untuk berkarya. Dengan menggabungkan kreativitas muda dan teknologi modern, saya siap membantu mewujudkan visi digital Anda.
+            </p>
+            <div class="reveal delay-5">
+              <a href="#contact" class="btn btn-primary hover-target">Hubungi Saya</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-32 px-6 md:px-12 bg-[var(--bg-secondary)]">
+      <div class="max-w-3xl mx-auto">
+        <div class="section-header">
+          <span class="section-tag reveal">FAQ</span>
+          <h2 class="section-title font-display reveal delay-1">Pertanyaan Umum</h2>
+        </div>
+
+        <div class="reveal delay-2">
+          <div class="faq-item active">
+            <button class="faq-question hover-target">
+              Berapa lama waktu pengerjaan website?
+              <span class="faq-icon text-2xl font-light">+</span>
+            </button>
+            <div class="faq-answer">
+              Waktu pengerjaan bervariasi tergantung kompleksitas proyek. Landing page sederhana bisa selesai dalam 3-5 hari kerja, sedangkan website kompleks membutuhkan 2-4 minggu. Kami selalu memberikan timeline yang jelas di awal proyek.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question hover-target">
+              Apakah ada garansi untuk website yang dibuat?
+              <span class="faq-icon text-2xl font-light">+</span>
+            </button>
+            <div class="faq-answer">
+              Ya, kami memberikan garansi support selama 7 hari setelah website launch untuk perbaikan bug dan penyesuaian minor. Untuk maintenance jangka panjang, tersedia paket support bulanan.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question hover-target">
+              Apakah saya bisa request revisi?
+              <span class="faq-icon text-2xl font-light">+</span>
+            </button>
+            <div class="faq-answer">
+              Tentu saja. Kami memberikan revisi hingga Anda puas dengan hasilnya. Komunikasi adalah kunci, jadi kami memastikan setiap tahap desain disetujui sebelum masuk ke tahap development.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question hover-target">
+              Bagaimana sistem pembayarannya?
+              <span class="faq-icon text-2xl font-light">+</span>
+            </button>
+            <div class="faq-answer">
+              Sistem pembayaran kami fleksibel. Biasanya DP 50% di awal dan pelunasan setelah proyek selesai. Untuk proyek besar, bisa dicicil sesuai milestone progress.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section id="contact" class="py-40 relative overflow-hidden">
+      <div class="absolute inset-0" style="background: var(--accent-primary);"></div>
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-white rounded-full filter blur-3xl"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-white rounded-full filter blur-3xl"></div>
+      </div>
+      
+      <div class="relative z-10 text-center px-6">
+        <h2 class="font-display text-4xl md:text-6xl font-bold text-white mb-6 reveal">
+          Siap Melangkah ke Level Berikutnya?
+        </h2>
+        <p class="text-white/70 text-lg max-w-xl mx-auto mb-12 reveal delay-1">
+          Mari diskusikan proyek Anda. Konsultasi gratis, tanpa komitmen.
+        </p>
+        <div class="reveal delay-2">
+          <a href="mailto:hello@exelcior.com" class="btn bg-white hover-target" style="color: var(--accent-primary);">
+            Hubungi via Email
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-12 px-6 md:px-12">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+      <div class="flex items-center gap-3">
+         <img src="https://picsum.photos/seed/logo-exelcior-v4/100/100" alt="Logo" class="w-8 h-8 rounded-full">
+         <span class="font-display font-bold">Exelcior Rootacnoom</span>
+      </div>
+      <p class="text-sm text-[var(--fg-muted)]">2024 Exelcior Rootacnoom. Crafted with passion by Rifat Radli.</p>
+    </div>
+  </footer>
+
+  <script>
+    // === INITIALIZATION ===
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // === THEME TOGGLE ===
+    const themeToggle = document.getElementById('theme-toggle');
+    const html = document.documentElement;
+    
+    // Check for saved theme or system preference
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) {
+      html.setAttribute('data-theme', savedTheme);
+      updateIcons(savedTheme);
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      html.setAttribute('data-theme', 'dark');
+      updateIcons('dark');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = html.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      updateIcons(newTheme);
+    });
+
+    function updateIcons(theme) {
+      const sunIcon = document.querySelector('.sun-icon');
+      const moonIcon = document.querySelector('.moon-icon');
+      if (theme === 'dark') {
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+      } else {
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+      }
+    }
+
+    // === CUSTOM CURSOR ===
+    const cursorDot = document.querySelector('.cursor-dot');
+    const cursorOutline = document.querySelector('.cursor-outline');
+    
+    if (cursorDot && cursorOutline && window.innerWidth > 768) {
+      let mouseX = 0, mouseY = 0;
+      let outlineX = 0, outlineY = 0;
+
+      window.addEventListener('mousemove', e => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        
+        // Dot moves instantly
+        cursorDot.style.left = `${mouseX}px`;
+        cursorDot.style.top = `${mouseY}px`;
+      });
+
+      // Animate outline with delay (lerp)
+      function animateCursor() {
+        outlineX += (mouseX - outlineX) * 0.15;
+        outlineY += (mouseY - outlineY) * 0.15;
+        
+        cursorOutline.style.left = `${outlineX}px`;
+        cursorOutline.style.top = `${outlineY}px`;
+        
+        requestAnimationFrame(animateCursor);
+      }
+      animateCursor();
+
+      // Hover effects
+      const hoverTargets = document.querySelectorAll('.hover-target, a, button');
+      hoverTargets.forEach(target => {
+        target.addEventListener('mouseenter', () => {
+          cursorOutline.style.transform = `translate(-50%, -50%) scale(1.5)`;
+          cursorOutline.style.borderColor = 'var(--accent-primary)';
+          cursorOutline.style.opacity = '0.2';
+          cursorDot.style.transform = `translate(-50%, -50%) scale(0.5)`;
+        });
+        target.addEventListener('mouseleave', () => {
+          cursorOutline.style.transform = `translate(-50%, -50%) scale(1)`;
+          cursorOutline.style.borderColor = 'var(--accent-primary)';
+          cursorOutline.style.opacity = '0.5';
+          cursorDot.style.transform = `translate(-50%, -50%) scale(1)`;
+        });
+      });
+    }
+
+    // === CANVAS BACKGROUND (Wave Grid) ===
+    const canvas = document.getElementById('bg-canvas');
+    if (canvas && !prefersReducedMotion) {
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      let time = 0;
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        
+        const gridSize = 50;
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border-color').trim() || 'rgba(0,0,0,0.1)';
+        ctx.lineWidth = 1;
+
+        for (let x = 0; x <= width; x += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          for (let y = 0; y <= height; y += 5) {
+            const wave = Math.sin(y * 0.01 + time + x * 0.005) * 10;
+            ctx.lineTo(x + wave, y);
+          }
+          ctx.stroke();
+        }
+
+        for (let y = 0; y <= height; y += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          for (let x = 0; x <= width; x += 5) {
+             const wave = Math.sin(x * 0.01 + time + y * 0.005) * 10;
+            ctx.lineTo(x, y + wave);
+          }
+          ctx.stroke();
+        }
+
+        time += 0.02;
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // === MAGNETIC BUTTONS ===
+    if (!prefersReducedMotion) {
+      const magneticBtns = document.querySelectorAll('.magnetic-btn');
+      magneticBtns.forEach(btn => {
+        btn.addEventListener('mousemove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const x = e.clientX - rect.left - rect.width / 2;
+          const y = e.clientY - rect.top - rect.height / 2;
+          
+          btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+        });
+        
+        btn.addEventListener('mouseleave', () => {
+          btn.style.transform = 'translate(0, 0)';
+        });
+      });
+    }
+
+    // === 3D TILT CARDS ===
+    if (!prefersReducedMotion) {
+      const tiltCards = document.querySelectorAll('[data-tilt]');
+      tiltCards.forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          
+          const rotateX = ((y - centerY) / centerY) * -5; // Max 5deg rotation
+          const rotateY = ((x - centerX) / centerX) * 5;
+          
+          card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+        });
+        
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+        });
+      });
+    }
+
+    // === SCROLL REVEAL ===
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    reveals.forEach(el => revealObserver.observe(el));
+
+    // === NAV SCROLL EFFECT ===
+    const nav = document.querySelector('.nav-container');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        nav.classList.add('nav-scrolled');
+      } else {
+        nav.classList.remove('nav-scrolled');
+      }
+    });
+
+    // === FAQ ACCORDION ===
+    const faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(item => {
+      const question = item.querySelector('.faq-question');
+      question.addEventListener('click', () => {
+        // Close others
+        faqItems.forEach(i => {
+          if (i !== item) i.classList.remove('active');
+        });
+        item.classList.toggle('active');
+      });
+    });
+
+  </script>
+</body>
+</html>
